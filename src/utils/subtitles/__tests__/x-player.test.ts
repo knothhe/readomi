@@ -56,6 +56,17 @@ describe("x subtitle player", () => {
     expect(xVideoControls(video)).toBeNull()
   })
 
+  it("keeps the playback row when an attribution badge is a button above it", () => {
+    const { video, bottom, row } = adPlayer()
+    const overlay = document.createElement("div")
+    overlay.style.cssText = "display:flex;flex-direction:row"
+    bottom.replaceWith(overlay)
+    overlay.append(bottom)
+    bottom.insertAdjacentHTML("afterbegin", "<a>From author <button role='button'><svg></svg></button></a>")
+    vi.spyOn(overlay, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 290, 640, 100))
+    expect(xVideoControls(video)).toBe(row)
+  })
+
   it("rejects advertising-only and floating-mute overlays without reserving their height for subtitles", () => {
     const { container, video, bottom } = adPlayer()
     bottom.remove()

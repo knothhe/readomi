@@ -117,6 +117,7 @@ function controlsGroup(container: HTMLElement, video: HTMLVideoElement): HTMLEle
   // Ads put their More button before playback controls, and idle players can
   // leave just a floating mute button. Neither identifies a playback row.
   const checked = new Set<HTMLElement>()
+  const rows: HTMLElement[] = []
   for (const button of nativeButtons(container)) {
     if (!button.querySelector("svg") || button.getAttribute("aria-haspopup") === "menu")
       continue
@@ -132,11 +133,15 @@ function controlsGroup(container: HTMLElement, video: HTMLVideoElement): HTMLEle
         || rect.top < videoRect.top + videoRect.height / 2 || Math.abs(rect.bottom - videoRect.bottom) > 24) {
         continue
       }
-      if (nativeButtons(group).filter(native => native.getAttribute("aria-haspopup") !== "menu").length >= 2)
-        return group
+      if (nativeButtons(group).filter(native => native.getAttribute("aria-haspopup") !== "menu").length >= 2) {
+        rows.push(group)
+        break
+      }
     }
   }
-  return null
+  // A button above the playback row, such as the verified badge in the video
+  // attribution, only reaches the overlay that wraps the whole control bar.
+  return rows.find(row => !rows.some(other => other !== row && row.contains(other))) ?? null
 }
 
 /** The page's control group supplies its own visibility and idle timing. */
