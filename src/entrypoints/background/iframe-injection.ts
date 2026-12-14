@@ -9,6 +9,11 @@ const HOST_CONTENT_SCRIPT_FILE = "/content-scripts/host.js" as const
 const INPUT_INJECTOR_SCRIPT_FILE = "/content-scripts/input-injector.js" as const
 const INPUT_TRANSLATION_SCRIPT_FILE = "/content-scripts/input-translation.js" as const
 const IFRAME_FULL_RUNTIME_AUTO_INJECT_PATTERNS = ["browse.library.kiwix.org"] as const
+// X refuses third-party framing, so an X document in a subframe is X framing itself,
+// such as site-enhancer's in-tab post pane. Those frames are the reading surface and
+// need subtitles without page translation. Embedded posts on other sites use
+// platform.twitter.com and are excluded by the exact host match.
+const IFRAME_FULL_RUNTIME_AUTO_INJECT_HOSTS = new Set(["x.com", "twitter.com"])
 
 type IframeContentScriptFile = typeof HOST_CONTENT_SCRIPT_FILE | typeof INPUT_INJECTOR_SCRIPT_FILE | typeof INPUT_TRANSLATION_SCRIPT_FILE
 
@@ -105,6 +110,17 @@ function isFullRuntimeAutoInjectUrl(url: string | undefined): url is string {
     return false
 
   return IFRAME_FULL_RUNTIME_AUTO_INJECT_PATTERNS.some(pattern => matchDomainPattern(url, pattern))
+}
+
+function isFullRuntimeAutoInjectFrameUrl(url: string | undefined): url is string {
+  if (isFullRuntimeAutoInjectUrl(url))
+    return true
+  try {
+    return !!url && IFRAME_FULL_RUNTIME_AUTO_INJECT_HOSTS.has(new URL(url).hostname.toLowerCase())
+  }
+  catch {
+    return false
+  }
 }
 
 async function getShouldInjectHostContentIntoTabIframes(
@@ -259,7 +275,7 @@ export function setupIframeInjection() {
     }
 
     const fullRuntimeAutoInjectUrl = fullRuntimeAutoInjectUrlByTab.get(details.tabId)
-      ?? (isFullRuntimeAutoInjectUrl(details.url) ? details.url : undefined)
+      ?? (isFullRuntimeAutoInjectFrameUrl(details.url) ? details.url : undefined)
     if (fullRuntimeAutoInjectUrl) {
       await injectHostContentIntoFrame(details)
       return

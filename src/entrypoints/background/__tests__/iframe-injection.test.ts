@@ -179,6 +179,28 @@ describe("setupIframeInjection", () => {
     }))
   })
 
+  it("auto-injects X documents framed by X when page translation is disabled", async () => {
+    const { onCompleted } = await setupSubject()
+    storageGetItemMock.mockResolvedValue({ enabled: false })
+
+    await onCompleted(createDetails({ url: "https://x.com/NASA/status/1?__se_detail=token" }))
+
+    expect(executeScriptMock).toHaveBeenCalledTimes(4)
+    expect(executeScriptMock).toHaveBeenNthCalledWith(4, expect.objectContaining({
+      target: { tabId: currentTabId, documentIds: ["doc-1"] },
+      files: [HOST_CONTENT_SCRIPT_FILE],
+    }))
+  })
+
+  it("does not auto-inject embedded X posts when page translation is disabled", async () => {
+    const { onCompleted } = await setupSubject()
+    storageGetItemMock.mockResolvedValue({ enabled: false })
+
+    await onCompleted(createDetails({ url: "https://platform.twitter.com/embed/Tweet.html?id=1" }))
+
+    expect(executeScriptMock).not.toHaveBeenCalled()
+  })
+
   it("auto-injects existing and late iframes for allowlisted top pages", async () => {
     const { onCompleted } = await setupSubject()
     storageGetItemMock.mockResolvedValue({ enabled: false })
