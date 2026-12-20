@@ -37,6 +37,12 @@ describe("model selection saves", () => {
     expect(store.get(configAtom)).toEqual(expected)
     expect(await storage.getItem(`local:${CONFIG_STORAGE_KEY}`)).toEqual(expected)
   })
+  it("can keep model assignments local to this device", async () => {
+    const store = await setup()
+    fireEvent.click(screen.getByRole("switch", { name: "translationModels.localOnly" }))
+    await waitFor(() => expect(store.get(configAtom).translate.modelSelectionLocalOnly).toBe(true))
+    expect(await storage.getItem<typeof config>(`local:${CONFIG_STORAGE_KEY}`)).toMatchObject({ translate: { modelSelectionLocalOnly: true } })
+  })
   it("assigns an input model independently and can follow the current service again", async () => {
     const store = await setup()
     const select = () => screen.getByRole("combobox", { name: "translationModels.input" })

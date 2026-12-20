@@ -965,6 +965,8 @@ translationModels:
   video: Traducción de subtítulos de vídeo
   input: Traducción de entrada
   description: Elige un modelo de tus servicios para cada función. Los cambios se guardan automáticamente y se aplican a la siguiente solicitud; se conservan las traducciones existentes.
+  localOnly: Mantener la selección de modelos en este dispositivo
+  localOnlyDescription: Al activarlo, las elecciones de modelo permanecen locales y no se sincronizan.
   follow: Usar el servicio actual · $1
   unconfigured: Sin modelo de traducción
   empty: Añade un servicio en Gestión de servicios y después elige un modelo.

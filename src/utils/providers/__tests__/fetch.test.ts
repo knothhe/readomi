@@ -116,7 +116,10 @@ describe("provider fetch User-Agent", () => {
         id: 1,
         action: {
           type: "modifyHeaders",
-          requestHeaders: [{ header: "user-agent", operation: "set", value: "Readomi/9.8.7" }],
+          requestHeaders: [
+            { header: "origin", operation: "remove" },
+            { header: "user-agent", operation: "set", value: "Readomi/9.8.7" },
+          ],
         },
         condition: {
           initiatorDomains: [browserMock.runtime.id],

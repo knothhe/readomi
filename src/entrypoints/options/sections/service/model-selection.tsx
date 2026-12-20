@@ -2,10 +2,12 @@ import type { TranslationTask } from "@/types/config/translate"
 import { useAtomValue, useSetAtom } from "jotai"
 import { useEffect, useRef, useState } from "react"
 import { i18n } from "#imports"
+import { Switch } from "@/components/ui/switch"
 import { TRANSLATION_TASKS } from "@/types/config/translate"
 import { configAtom, mutateConfigAtom } from "@/utils/atoms/config"
 import { initialProviderPlaceholder, isProviderReady } from "@/utils/service-management"
 import { TRANSLATION_TASK_LABELS } from "@/utils/translation-models"
+import { SettingsRow } from "../../components/settings-section"
 import { SettingsSelect } from "../../components/settings-select"
 
 export function ModelSelection({ task, onAdd }: { task?: TranslationTask, onAdd: () => void }) {
@@ -23,6 +25,27 @@ export function ModelSelection({ task, onAdd }: { task?: TranslationTask, onAdd:
     if (task)
       rootRef.current?.querySelector<HTMLButtonElement>(`#translation-model-${task}`)?.focus()
   }, [task])
+
+  const toggleLocalOnly = async (enabled: boolean) => {
+    if (pendingRef.current)
+      return
+    pendingRef.current = true
+    setPending(true)
+    setFailed(false)
+    try {
+      await save(latest => ({
+        ...latest,
+        translate: { ...latest.translate, modelSelectionLocalOnly: enabled },
+      }))
+    }
+    catch {
+      setFailed(true)
+    }
+    finally {
+      pendingRef.current = false
+      setPending(false)
+    }
+  }
 
   const choose = async (task: TranslationTask, providerId: string) => {
     if (pendingRef.current)
@@ -48,6 +71,18 @@ export function ModelSelection({ task, onAdd }: { task?: TranslationTask, onAdd:
   return (
     <div ref={rootRef} className="settings-model-selection" aria-busy={pending}>
       <p className="settings-model-hint">{i18n.t("translationModels.description")}</p>
+      <SettingsRow
+        label={i18n.t("translationModels.localOnly")}
+        description={i18n.t("translationModels.localOnlyDescription")}
+        control={(
+          <Switch
+            checked={config.translate.modelSelectionLocalOnly}
+            disabled={pending}
+            onCheckedChange={enabled => void toggleLocalOnly(enabled)}
+            aria-label={i18n.t("translationModels.localOnly")}
+          />
+        )}
+      />
       {TRANSLATION_TASKS.map(task => (
         <div key={task} className="settings-model-row">
           <label htmlFor={`translation-model-${task}`}>{i18n.t(TRANSLATION_TASK_LABELS[task])}</label>

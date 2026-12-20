@@ -909,6 +909,8 @@ translationModels:
   video: 视频字幕翻译
   input: 输入框翻译
   description: 为不同翻译功能选择已添加服务中的模型。选择后自动保存，下一次翻译请求生效；已有译文保留。
+  localOnly: 仅在本设备保留模型选择
+  localOnlyDescription: 开启后，各翻译功能选择的模型不会通过同步服务同步。
   follow: 跟随当前服务 · $1
   unconfigured: 未配置翻译模型
   empty: 先在服务管理中添加翻译服务，再选择模型。

@@ -942,6 +942,8 @@ translationModels:
   video: Dịch phụ đề video
   input: Dịch ô nhập
   description: Chọn mô hình từ các dịch vụ đã thêm cho từng tính năng. Thay đổi tự động lưu và áp dụng cho yêu cầu tiếp theo; bản dịch hiện có được giữ lại.
+  localOnly: Chỉ lưu lựa chọn mô hình trên thiết bị này
+  localOnlyDescription: Khi bật, lựa chọn mô hình cho các tính năng dịch chỉ lưu cục bộ và không đồng bộ.
   follow: Theo dịch vụ hiện tại · $1
   unconfigured: Chưa cấu hình mô hình dịch
   empty: "Thêm dịch vụ trong Quản lý dịch vụ, rồi chọn mô hình."

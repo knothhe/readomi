@@ -39,7 +39,14 @@ export function publicProvider(provider: ProviderConfig): SyncedProvider {
 /** Build an allowlisted payload. Newly added provider fields stay local by default. */
 export function toSyncedConfig(config: Config): SyncedConfig {
   const validated = configSchema.parse(config)
-  return { ...validated, providersConfig: validated.providersConfig.map(publicProvider) }
+  const modelProviders = validated.translate.modelSelectionLocalOnly
+    ? { page: null, hover: null, video: null, input: null }
+    : validated.translate.modelProviders
+  return {
+    ...validated,
+    translate: { ...validated.translate, modelProviders, modelSelectionLocalOnly: false },
+    providersConfig: validated.providersConfig.map(publicProvider),
+  }
 }
 
 export function parseSyncedConfig(value: unknown): SyncedConfig {
@@ -96,7 +103,17 @@ export function applySyncedConfig(local: Config, remote: SyncedConfig): Config {
       ...(sameSyncValue(publicProvider(previous), provider) && previous.connectionCheck && { connectionCheck: previous.connectionCheck }),
     }
   })
-  return configSchema.parse({ ...remote, providersConfig })
+  const localModelProviders = Object.fromEntries(TRANSLATION_TASKS.map((task) => {
+    const id = local.translate.modelProviders[task]
+    return [task, id && providersConfig.some(provider => provider.id === id && provider.enabled) ? id : null]
+  })) as Config["translate"]["modelProviders"]
+  return configSchema.parse({
+    ...remote,
+    providersConfig,
+    translate: local.translate.modelSelectionLocalOnly
+      ? { ...remote.translate, modelProviders: localModelProviders, modelSelectionLocalOnly: true }
+      : { ...remote.translate, modelSelectionLocalOnly: false },
+  })
 }
 
 function mergeValue(base: unknown, local: unknown, remote: unknown): unknown {

@@ -951,6 +951,8 @@ translationModels:
   video: Video altyazısı çevirisi
   input: Giriş çevirisi
   description: Her çeviri özelliği için eklediğiniz hizmetlerden bir model seçin. Değişiklikler otomatik kaydedilir ve sonraki istekte uygulanır; mevcut çeviriler korunur.
+  localOnly: Model seçimini bu cihazda tut
+  localOnlyDescription: Etkinleştirildiğinde çeviri özelliklerinin model seçimleri yerel kalır ve eşitlenmez.
   follow: Geçerli hizmeti kullan · $1
   unconfigured: Çeviri modeli yapılandırılmadı
   empty: Hizmet yönetiminden bir çeviri hizmeti ekleyip model seçin.

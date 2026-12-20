@@ -12,6 +12,20 @@ function configured(): Config {
 }
 
 describe("configuration sync payload", () => {
+  it("keeps model assignments out of the sync payload when local-only mode is enabled", () => {
+    const local = configured()
+    local.translate.modelSelectionLocalOnly = true
+    local.translate.modelProviders.page = local.providersConfig[0].id
+    const synced = toSyncedConfig(local)
+    expect(synced.translate.modelProviders).toEqual({ page: null, hover: null, video: null, input: null })
+    expect(synced.translate.modelSelectionLocalOnly).toBe(false)
+    const remote = structuredClone(synced)
+    remote.translate.modelProviders.page = remote.providersConfig[0].id
+    const applied = applySyncedConfig(local, remote)
+    expect(applied.translate.modelSelectionLocalOnly).toBe(true)
+    expect(applied.translate.modelProviders.page).toBe(local.providersConfig[0].id)
+  })
+
   it("only exports the explicit service metadata allowlist", async () => {
     const document = toSyncedConfig(configured())
     const encoded = await encodeSyncConfig(document, {})

@@ -13,7 +13,14 @@ function ensureUserAgent(): Promise<void> {
         id: USER_AGENT_RULE_ID,
         action: {
           type: "modifyHeaders",
-          requestHeaders: [{ header: "user-agent", operation: "set", value: APP_USER_AGENT }],
+          // Some LAN model gateways use Origin as a browser-device check and
+          // reject extension origins even when the request comes from the
+          // same machine. The extension host permission already scopes these
+          // requests, so do not expose the synthetic chrome-extension origin.
+          requestHeaders: [
+            { header: "origin", operation: "remove" },
+            { header: "user-agent", operation: "set", value: APP_USER_AGENT },
+          ],
         },
         condition: {
           // Only Readomi's own API fetches; ordinary pages and YouTube's page bridge keep their UA.

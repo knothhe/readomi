@@ -944,6 +944,8 @@ translationModels:
   video: Video subtitle translation
   input: Input translation
   description: Choose a model from your added services for each translation feature. Changes save automatically and apply to the next request; existing translations stay.
+  localOnly: Keep model selection on this device
+  localOnlyDescription: When enabled, model choices for translation features stay local and are excluded from sync.
   follow: Follow current service · $1
   unconfigured: No translation model configured
   empty: "Add a translation service in Service management, then choose a model."

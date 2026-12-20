@@ -75,6 +75,8 @@ export const pageTranslationShortcutSchema = z.string().superRefine((shortcut, c
 export const translateConfigSchema = z.object({
   providerId: z.string().nonempty(),
   modelProviders: modelProvidersSchema.default(DEFAULT_MODEL_PROVIDERS),
+  /** Keep per-feature model assignments on this device instead of Chrome sync. */
+  modelSelectionLocalOnly: z.boolean().default(false),
   mode: translationModeSchema,
   translationFont: z.enum(TRANSLATION_FONTS).default("sans"),
   page: z.object({
